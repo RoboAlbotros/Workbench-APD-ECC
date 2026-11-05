@@ -132,6 +132,7 @@ function mapRow(row) {
     firstName: String(row.FirstName || "").trim(),
     middleInitial: String(row.MiddleInitial || "").trim(),
     suffix: String(row.Suffix || "").trim(),
+    aka: String(row.Aka || "").trim(),
     name: row.ApplicantName || "",
     source: row.SourceName || "",
     vendor: row.VendorName || "",
@@ -180,6 +181,7 @@ async function listApplicants(pool) {
       a.FirstName,
       a.MiddleInitial,
       a.Suffix,
+      a.Aka,
       a.ApplicantName,
       a.SourceName,
       v.VendorName,
@@ -293,6 +295,7 @@ async function upsertApplicant(sql, connection, record) {
       FirstName = @FirstName,
       MiddleInitial = @MiddleInitial,
       Suffix = @Suffix,
+      Aka = @Aka,
       ApplicantName = @ApplicantName,
       Requestor = @Requestor,
       DateInformationProvided = @DateInformationProvided,
@@ -319,7 +322,7 @@ async function upsertApplicant(sql, connection, record) {
     WHEN NOT MATCHED THEN INSERT (
       ApplicantId, ControlNumber, DriverLicenseNumber, SourceName, VendorId, Department, PositionRole,
       ClearanceTypeId, IiiStatusId, FingerprintOutcomeId, CjisSecurityAwarenessRoleId,
-      LastName, FirstName, MiddleInitial, Suffix, ApplicantName, Requestor,
+      LastName, FirstName, MiddleInitial, Suffix, Aka, ApplicantName, Requestor,
       DateInformationProvided, DateOfIiiCompletion, FingerprintsCompleted, SecurityAwarenessExpiration,
       SecurityAddendumDate, NcicCertificationExpiration, NcicCertification, Passport, TourOrientation,
       CompletedFullProcess, DateOfSiteVisitOnly, QueryDateEveryFiveYears, ApplicantEmailAddress,
@@ -328,7 +331,7 @@ async function upsertApplicant(sql, connection, record) {
     ) VALUES (
       @ApplicantId, @ControlNumber, @DriverLicenseNumber, @SourceName, @VendorId, @Department, @PositionRole,
       @ClearanceTypeId, @IiiStatusId, @FingerprintOutcomeId, @CjisSecurityAwarenessRoleId,
-      @LastName, @FirstName, @MiddleInitial, @Suffix, @ApplicantName, @Requestor,
+      @LastName, @FirstName, @MiddleInitial, @Suffix, @Aka, @ApplicantName, @Requestor,
       @DateInformationProvided, @DateOfIiiCompletion, @FingerprintsCompleted, @SecurityAwarenessExpiration,
       @SecurityAddendumDate, @NcicCertificationExpiration, @NcicCertification, @Passport, @TourOrientation,
       @CompletedFullProcess, @DateOfSiteVisitOnly, @QueryDateEveryFiveYears, @ApplicantEmailAddress,
@@ -354,6 +357,7 @@ async function upsertApplicant(sql, connection, record) {
     request.input("FirstName", sql.NVarChar(80), emptyToNull(record.firstName));
     request.input("MiddleInitial", sql.NChar(1), middleInitial);
     request.input("Suffix", sql.NVarChar(20), emptyToNull(record.suffix));
+    request.input("Aka", sql.NVarChar(160), emptyToNull(record.aka));
     request.input("ApplicantName", sql.NVarChar(200), composeName(record));
     request.input("Requestor", sql.NVarChar(160), emptyToNull(record.requestor));
     request.input("DateInformationProvided", sql.Date, dateOrNull(record.dateInformationProvided));

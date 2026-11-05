@@ -229,6 +229,7 @@ const UPPERCASE_APPLICANT_TEXT_FIELDS = new Set([
   "firstName",
   "middleInitial",
   "suffix",
+  "aka",
   "controlNumber",
   "vendor",
   "requestor",
@@ -747,6 +748,7 @@ function startNewApplicantFromDuplicate(sourceId) {
   setFormFieldValue("firstName", copiedNameParts.firstName);
   setFormFieldValue("middleInitial", copiedNameParts.middleInitial);
   setFormFieldValue("suffix", copiedNameParts.suffix);
+  setFormFieldValue("aka", normalizeApplicantText(source.aka));
   setFormFieldValue("driversLicense", copiedDl);
   setFormFieldValue("phoneNumber", copiedPhone);
   setFormFieldValue("emailAddress", copiedEmail);
@@ -771,6 +773,7 @@ const fields = [
   "firstName",
   "middleInitial",
   "suffix",
+  "aka",
   "name",
   "controlNumber",
   "driversLicense",
@@ -858,7 +861,8 @@ const labels = {
   lastName: "Last Name",
   firstName: "First Name",
   middleInitial: "Middle Initial",
-  suffix: "Suffix",
+  suffix: "Sfx",
+  aka: "AKA",
   name: "Name",
   controlNumber: "Control ID",
   driversLicense: "Driver Lic Num",
@@ -1652,6 +1656,7 @@ function normalizeRecords(recordSet) {
       firstName: nameParts.firstName,
       middleInitial: nameParts.middleInitial,
       suffix: nameParts.suffix,
+      aka: normalizeApplicantText(record.aka),
       name: nameParts.name,
       controlNumber: normalizeApplicantText(record.controlNumber || record.controlId),
       driversLicense: normalizeDriversLicense(record.driversLicense),
@@ -2240,6 +2245,7 @@ async function saveApplicant(event) {
   nextRecord.firstName = nameParts.firstName;
   nextRecord.middleInitial = nameParts.middleInitial;
   nextRecord.suffix = nameParts.suffix;
+  nextRecord.aka = normalizeApplicantText(nextRecord.aka);
   nextRecord.name = nameParts.name;
   if (!existingRecordId) {
     const missingCreateFields = getMissingCreateRequiredFields(nextRecord);
@@ -2821,6 +2827,7 @@ function getFilteredRecords(view = currentView) {
       record.firstName,
       record.middleInitial,
       record.suffix,
+      record.aka,
       record.controlNumber,
       record.driversLicense,
       record.vendor,
@@ -3068,6 +3075,7 @@ function getFilteredArchivedRecords() {
       record.firstName,
       record.middleInitial,
       record.suffix,
+      record.aka,
       record.controlNumber,
       record.driversLicense,
       record.vendor,
@@ -4162,7 +4170,7 @@ const IMPORT_HEADER_MAP = [
   { match: /^(first\s*name|name breaker \(first name\))$/i, field: "firstName" },
   { match: /^(middle(\s*init(ial)?)?|name breaker \(middle\))$/i, field: "middleInitial" },
   { match: /^(suffix|name breaker \(suffix\))$/i, field: "suffix" },
-  { match: /^also known as|name breaker \(also known as\)$/i, field: "notes" },
+  { match: /^(aka|a\.?k\.?a\.?|also known as|name breaker \(also known as\))$/i, field: "aka" },
   { match: /^name/i, field: "name" },
   { match: /^vendor:?$/i, field: "vendor" },
   { match: /^department$/i, field: "department" },

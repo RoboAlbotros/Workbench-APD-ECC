@@ -104,7 +104,7 @@
       <section id="toolbar" class="toolbar hidden" aria-label="Applicant filters">
         <label class="search-field">
           Search applicants
-          <input id="searchInput" type="search" placeholder="Name, Driver Lic Num, vendor, department, position/role, requestor, or applicant email" />
+          <input id="searchInput" type="search" placeholder="Name, AKA, Driver Lic Num, vendor, department, position/role, requestor, or applicant email" />
         </label>
         <label>
           Activity
@@ -226,7 +226,7 @@
             <input
               id="archivedSearchInput"
               type="search"
-              placeholder="Name, Driver Lic Num, vendor, department, position/role, requestor, email, archived by"
+              placeholder="Name, AKA, Driver Lic Num, vendor, department, position/role, requestor, email, archived by"
             />
           </label>
           <p id="archivedMessage" class="form-message" role="status"></p>
@@ -559,9 +559,13 @@
             Middle Initial
             <input id="middleInitial" type="text" autocomplete="additional-name" maxlength="1" />
           </label>
-          <label>
-            Suffix
+          <label class="field-suffix">
+            Sfx
             <input id="suffix" type="text" autocomplete="honorific-suffix" maxlength="20" />
+          </label>
+          <label class="field-aka">
+            AKA
+            <input id="aka" type="text" autocomplete="off" maxlength="160" />
           </label>
           <label class="hidden">
             Control ID
@@ -774,7 +778,7 @@
     </aside>
 
     <script src="test-applicants.js?v=sprint-007-anna-import"></script>
-    <script src="app.js?v=fix-user-email-entra-prep"></script>
+    <script src="app.js?v=aka-field"></script>
     <!-- tracker-list-overrides.js retired in SPRINT-005; behaviors folded into app.js and styles.css. -->
   </body>
 </html>

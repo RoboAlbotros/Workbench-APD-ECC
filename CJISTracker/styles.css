@@ -659,6 +659,14 @@ body.admin-console-open .shell {
   min-height: 38px;
 }
 
+.form-section .field-suffix {
+  max-width: 5.5rem;
+}
+
+.form-section .field-aka {
+  grid-column: span 2;
+}
+
 .form-section .field-passport {
   align-self: end;
   min-height: 38px;

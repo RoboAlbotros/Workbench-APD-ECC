@@ -79,6 +79,7 @@
   firstName                    → Applicants.FirstName
   middleInitial                → Applicants.MiddleInitial
   suffix                       → Applicants.Suffix
+  aka                          → Applicants.Aka
   name                         → Applicants.ApplicantName (composed LASTNAME, FIRSTNAME M SUFFIX)
   controlNumber                → Applicants.ControlNumber (hidden secondary key)
   driversLicense               → Applicants.DriverLicenseNumber
@@ -254,6 +255,7 @@ BEGIN
     FirstName NVARCHAR(80) NULL,
     MiddleInitial NCHAR(1) NULL,
     Suffix NVARCHAR(20) NULL,
+    Aka NVARCHAR(160) NULL,
     ApplicantName NVARCHAR(200) NOT NULL,
     Requestor NVARCHAR(160) NULL,
     DateInformationProvided DATE NULL,
@@ -457,6 +459,12 @@ GO
 IF COL_LENGTH(N'dbo.Applicants', N'Suffix') IS NULL
 BEGIN
   ALTER TABLE dbo.Applicants ADD Suffix NVARCHAR(20) NULL;
+END;
+GO
+
+IF COL_LENGTH(N'dbo.Applicants', N'Aka') IS NULL
+BEGIN
+  ALTER TABLE dbo.Applicants ADD Aka NVARCHAR(160) NULL;
 END;
 GO
 
