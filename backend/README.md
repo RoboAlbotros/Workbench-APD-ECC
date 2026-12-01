@@ -12,6 +12,10 @@ City SSO / Entra ID (DEC-015) is **not** implemented here.
 - Bind host is `127.0.0.1` (default port `8741`). A public bind is excluded.
 - `GET /health` reports whether SQL is configured and connected.
 - `GET /api/applicants` and `PUT /api/applicants` round-trip current `app.js` fields.
+- `GET /api/users` and `PUT /api/users` share the Settings named-user list through
+  `dbo.AppUsers` (DEC-021) so every PC sees one list. Access codes are prototype
+  PINs stored plaintext, matching the browser copy they replace — interim only,
+  pending SPRINT-008 Entra SSO. An empty user replacement set is rejected.
 - Documents and the change log stay in browser storage this sprint.
 - If SQL is not configured or the API is down, `CJISTracker/` keeps using localStorage.
 - Prototype PINs are never production controls (DEC-015).
@@ -59,7 +63,7 @@ backend/
   package.json                 mssql prototype dependency
   sso.config.example.json      Entra / role-claim stubs (all IDs TBD)
   src/
-    index.js                   127.0.0.1 listener; /health and /api/applicants
+    index.js                   127.0.0.1 listener; /health, /api/applicants, /api/users
     env.js                     reads local .env (does not print secrets)
     db.js                      mssql connection from environment
     health.js                  health payload
@@ -76,4 +80,6 @@ SSO outline (authorize URL, claim → Limited/Records/Admin, server-side enforce
 - No Entra / City SSO login, no client secret, no tenant configuration.
 - No bind to `0.0.0.0`, no cloud deploy, no invented hosting target.
 - No production API authentication (localhost prototype only).
-- G-ARCH and G-SEC remain pending; this sprint does not satisfy them.
+- G-ARCH and G-SEC are satisfied for the current prototype baseline
+  (2026-11-09; threat model: `docs/security/threat-model.md`). This API is
+  still not a production service and does not authorize live SSO.

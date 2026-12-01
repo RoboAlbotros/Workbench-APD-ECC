@@ -178,6 +178,48 @@ BEGIN
 END;
 GO
 
+/* DEC-021: shared named users (interim control pending SPRINT-008 Entra SSO).
+   UserName is the sign-in employee ID. AccessCode is a prototype PIN stored
+   plaintext, matching the browser copy it replaces — never a production
+   control. UserType keeps the fine-grained prototype level
+   (admin | adminGlobal | adminStaff | readOnly); SecurityRoleId maps it to the
+   coarse RoleCode (readOnly → limited, all admin variants → admin). */
+IF COL_LENGTH(N'dbo.AppUsers', N'UserName') IS NULL
+BEGIN
+  ALTER TABLE dbo.AppUsers ADD UserName NVARCHAR(40) NULL;
+END;
+GO
+
+IF COL_LENGTH(N'dbo.AppUsers', N'AccessCode') IS NULL
+BEGIN
+  ALTER TABLE dbo.AppUsers ADD AccessCode NVARCHAR(80) NULL;
+END;
+GO
+
+IF COL_LENGTH(N'dbo.AppUsers', N'UserType') IS NULL
+BEGIN
+  ALTER TABLE dbo.AppUsers ADD UserType NVARCHAR(20) NULL;
+END;
+GO
+
+IF COL_LENGTH(N'dbo.AppUsers', N'IsSeed') IS NULL
+BEGIN
+  ALTER TABLE dbo.AppUsers ADD IsSeed BIT NOT NULL CONSTRAINT DF_AppUsers_IsSeed DEFAULT (0);
+END;
+GO
+
+IF NOT EXISTS (
+  SELECT 1 FROM sys.indexes
+  WHERE name = N'UX_AppUsers_UserName'
+    AND object_id = OBJECT_ID(N'dbo.AppUsers')
+)
+BEGIN
+  CREATE UNIQUE INDEX UX_AppUsers_UserName
+    ON dbo.AppUsers (UserName)
+    WHERE UserName IS NOT NULL;
+END;
+GO
+
 IF OBJECT_ID(N'dbo.Vendors', N'U') IS NULL
 BEGIN
   CREATE TABLE dbo.Vendors (
@@ -803,6 +845,45 @@ BEGIN
     (RoleCode, RoleName, CanViewLimited, CanViewRecords, CanViewAdmin, CanEditApplicants, CanDeleteApplicants)
   VALUES (N'admin', N'Full Admin', 1, 1, 1, 1, 1);
 END;
+GO
+
+/* DEC-021: seed the prototype named operators so every environment starts
+   with the same shared user baseline. Idempotent; seed rows (IsSeed = 1) are
+   kept aligned with these values, user-added rows are never touched. */
+MERGE dbo.AppUsers AS target
+USING (VALUES
+  (N'E08727', N'Ashley M. Herrera',    N'adminStaff',  N'ah-staff-4927'),
+  (N'E17433', N'Annamarie Zambrano',   N'adminStaff',  N'az-staff-5831'),
+  (N'E28041', N'Brianna A. Berged',    N'adminStaff',  N'bb-staff-6742'),
+  (N'E14137', N'Jessica Solis',        N'admin',       N'js-admin-8394'),
+  (N'E48822', N'Ray Murphy',           N'adminStaff',  N'rm-staff-7618'),
+  (N'E47610', N'Maura Flores Vasquez', N'adminStaff',  N'mf-staff-9053'),
+  (N'E41718', N'James Gray',           N'adminGlobal', N'jg-admin-9383')
+) AS source (UserName, DisplayName, UserType, AccessCode)
+ON target.UserName = source.UserName
+WHEN MATCHED AND target.IsSeed = 1 AND (
+    ISNULL(target.UserType, N'') <> source.UserType
+    OR ISNULL(target.AccessCode, N'') <> source.AccessCode
+    OR target.DisplayName <> source.DisplayName
+  ) THEN
+  UPDATE SET
+    DisplayName = source.DisplayName,
+    UserType = source.UserType,
+    AccessCode = source.AccessCode,
+    SecurityRoleId = (
+      SELECT SecurityRoleId FROM dbo.SecurityRoles
+      WHERE RoleCode = CASE WHEN source.UserType = N'readOnly' THEN N'limited' ELSE N'admin' END
+    ),
+    UpdatedAtUtc = SYSUTCDATETIME()
+WHEN NOT MATCHED THEN
+  INSERT (SecurityRoleId, DisplayName, EmailAddress, UserName, AccessCode, UserType, IsSeed)
+  VALUES (
+    (
+      SELECT SecurityRoleId FROM dbo.SecurityRoles
+      WHERE RoleCode = CASE WHEN source.UserType = N'readOnly' THEN N'limited' ELSE N'admin' END
+    ),
+    source.DisplayName, NULL, source.UserName, source.AccessCode, source.UserType, 1
+  );
 GO
 
 IF NOT EXISTS (SELECT 1 FROM dbo.ClearanceTypes WHERE ClearanceTypeName = N'Full Clearance')

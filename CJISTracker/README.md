@@ -22,6 +22,15 @@ applicant records; Full Admin will again be `12345` on the next load.
 
 Full Admin includes a change log for created, updated, archived, restored, and deleted applicant records.
 
+Named Settings users are shared through SQL (DEC-021): when the localhost API
+reports a connected database, the Settings user list loads from `dbo.AppUsers`,
+adds/removals/code changes write back through `PUT /api/users`, and every PC
+using the tracker sees and authenticates against the same list (the Users
+section states which source is active). The seven seeded operators are kept in
+SQL by the schema scripts. Without the API, the per-browser list still works as
+an offline fallback. Access codes in SQL are plaintext prototype PINs — an
+interim control pending SPRINT-008 Entra SSO, never production.
+
 Applicant records are archived, then may be deleted from Archived Records. Archive sets `archived`, `archivedAt`, and `archivedBy` and leaves the record in storage. Admin-Full, Admin-Global, and Admin-Staff can delete an archived record from that screen; the tracker removes it from the list and SQL marks `IsDeleted`. There is no undelete in this sprint. Default lists, metrics, and search (Read Only, Records, and Admin All Applicant Records) exclude archived records. Named Admin-Full users (and the shared Full Admin access code) can archive, review archived applicants, restore them, and delete them from Archived Records, and they can open the Settings Console. Named Admin-Global users sign in as Admin-Global (named user required; no shared Global code), have the same Full Admin, restore, delete-from-archive, and Settings Console access as Admin-Full. Settings Console sections Security & Authentication and Users, Roles & Permissions (RBAC) are visible only to Admin-Global. Named Admin-Staff users can use Full Admin, review archived applicants, and delete them from Archived Records, but cannot restore and cannot open the Settings Console. Read Only and Records cannot archive, restore, or delete. Seed test applicants stay active. CSV import does not import records as archived or deleted.
 
 ## Importing records from CSV
@@ -128,4 +137,4 @@ npm start
 Serve this folder at `http://127.0.0.1:8740` (for example `python -m http.server 8740`).
 If the API is down or `.env` still has TBD placeholders, the app keeps using
 localStorage. Keep real applicant CSVs outside the repository. Entra login is
-not wired (`docs/architecture/sso-entra-id.md`). G-ARCH and G-SEC remain pending.
+not wired (`docs/architecture/sso-entra-id.md`). G-ARCH and G-SEC are satisfied for the current prototype baseline (2026-11-09; `docs/security/threat-model.md`).

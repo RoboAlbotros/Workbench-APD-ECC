@@ -478,6 +478,9 @@ function loadManagedUsers() {
 
 function saveManagedUsers() {
   localStorage.setItem(STORAGE_KEYS.managedUsers, JSON.stringify(managedUsers));
+  if (usersFromSql) {
+    void persistManagedUsersToSql();
+  }
 }
 
 // Prototype named operators (INTDEV). Sign-in User Name is the employee ID.
@@ -861,8 +864,8 @@ const labels = {
   lastName: "Last Name",
   firstName: "First Name",
   middleInitial: "Middle Initial",
-  suffix: "Sfx",
-  aka: "AKA",
+  suffix: "Suffix",
+  aka: "Also Known As (AKA or Alias)",
   name: "Name",
   controlNumber: "Control ID",
   driversLicense: "Driver Lic Num",
@@ -1463,7 +1466,127 @@ function startSqlSilentRefresh() {
   if (persistenceMode !== "sql") return;
   sqlSilentRefreshTimer = window.setInterval(() => {
     void refreshRecordsFromSql();
+    void refreshUsersFromSql();
   }, SQL_SILENT_REFRESH_MS);
+}
+
+/* DEC-021: shared named users. When the SQL API is reachable and dbo.AppUsers
+   carries the user columns, SQL is the source of truth for the Settings user
+   list and named sign-in; localStorage stays as the offline mirror/fallback. */
+let usersFromSql = false;
+let sqlUsersFingerprint = "";
+let sqlUsersPersistInFlight = false;
+let sqlUsersRefreshInFlight = false;
+
+function managedUsersFingerprint(users) {
+  return (Array.isArray(users) ? users : [])
+    .map(
+      (user) =>
+        `${user.name}:${user.userType}:${user.accessCode}:${normalizeManagedUserEmail(user.email)}:${String(user.displayName || "").trim()}`,
+    )
+    .sort()
+    .join("|");
+}
+
+function normalizeRemoteManagedUsers(remote) {
+  return (Array.isArray(remote) ? remote : [])
+    .map((user) => ({
+      id: String(user.id || createId()),
+      name: String(user.name || "").trim(),
+      displayName: String(user.displayName || "").trim(),
+      email: normalizeManagedUserEmail(user.email),
+      userType: normalizeManagedUserType(user.userType),
+      accessCode: String(user.accessCode || ""),
+    }))
+    .filter((user) => user.name && user.accessCode.length >= 4);
+}
+
+async function fetchRemoteManagedUsers() {
+  const response = await fetch(`${SQL_API_BASE}/api/users`);
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.reason || body.error || `HTTP ${response.status}`);
+  }
+  const body = await response.json();
+  return Array.isArray(body.users) ? body.users : [];
+}
+
+function applyRemoteManagedUsers(remote, { render = true } = {}) {
+  const normalized = normalizeRemoteManagedUsers(remote);
+  // An empty remote list would lock named sign-in out everywhere; treat it as
+  // "not provisioned yet" and keep the local list.
+  if (!normalized.length) return false;
+  const nextFingerprint = managedUsersFingerprint(normalized);
+  const changed = nextFingerprint !== sqlUsersFingerprint;
+  managedUsers = normalized;
+  sqlUsersFingerprint = nextFingerprint;
+  localStorage.setItem(STORAGE_KEYS.managedUsers, JSON.stringify(managedUsers));
+  if (changed && render) renderManagedUserTable();
+  return changed;
+}
+
+async function persistManagedUsersToSql() {
+  if (sqlUsersPersistInFlight) return false;
+  sqlUsersPersistInFlight = true;
+  try {
+    const response = await fetch(`${SQL_API_BASE}/api/users`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ users: managedUsers }),
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      showMessage(
+        managedUserMessage,
+        `Saved in this browser, but the shared SQL user list did not update (${body.reason || body.error || `HTTP ${response.status}`}).`,
+        true,
+      );
+      return false;
+    }
+    const body = await response.json().catch(() => ({}));
+    if (Array.isArray(body.users)) {
+      applyRemoteManagedUsers(body.users);
+    }
+    return true;
+  } catch (error) {
+    showMessage(
+      managedUserMessage,
+      `Saved in this browser, but the shared SQL user list did not update (${error.message || error}).`,
+      true,
+    );
+    return false;
+  } finally {
+    sqlUsersPersistInFlight = false;
+  }
+}
+
+async function refreshUsersFromSql() {
+  if (!usersFromSql) return false;
+  if (sqlUsersRefreshInFlight || sqlUsersPersistInFlight) return false;
+  sqlUsersRefreshInFlight = true;
+  try {
+    const remote = await fetchRemoteManagedUsers();
+    return applyRemoteManagedUsers(remote);
+  } catch {
+    return false;
+  } finally {
+    sqlUsersRefreshInFlight = false;
+  }
+}
+
+async function startSqlUsersSync() {
+  try {
+    const remote = await fetchRemoteManagedUsers();
+    if (!normalizeRemoteManagedUsers(remote).length) {
+      // dbo.AppUsers has no usable named users yet (older database).
+      // Stay on the per-browser list.
+      return;
+    }
+    usersFromSql = true;
+    applyRemoteManagedUsers(remote);
+  } catch {
+    usersFromSql = false;
+  }
 }
 
 function handleSqlSilentRefreshSignal() {
@@ -1484,6 +1607,7 @@ async function startSqlPersistence() {
     // SQL is source of truth, including an empty database after a clear.
     // Do not push browser localStorage/seed back into SQL when remote is empty.
     applyRemoteApplicantRecords(remote, { render: true });
+    await startSqlUsersSync();
     startSqlSilentRefresh();
   } catch {
     persistenceMode = "local";
@@ -2762,12 +2886,42 @@ function renderVendorOptions() {
 }
 
 function getRecordActivityStatus(record) {
-  return getApplicantActivityStatus(
-    record.securityAwarenessExpiration,
-    record.ncicCertificationExpiration,
-    record.ncicCertification,
-    record.clearanceType,
-  );
+  return getActivityStatusDrivers(record).status;
+}
+
+function getActivityStatusDrivers(recordOrValues = {}) {
+  const securityAwarenessCert =
+    recordOrValues.securityAwarenessExpiration ?? recordOrValues.securityAwarenessCert;
+  const ncicCertExpiration =
+    recordOrValues.ncicCertificationExpiration ?? recordOrValues.ncicCertExpiration;
+  const ncicCertification = recordOrValues.ncicCertification;
+  const clearanceType = recordOrValues.clearanceType;
+
+  if (isOneTimeVisitClearance(clearanceType)) {
+    return { status: "Active", tone: "active", fields: ["clearanceType"] };
+  }
+  if (!isCertDateCurrent(securityAwarenessCert)) {
+    return { status: "InActive", tone: "inactive", fields: ["securityAwarenessExpiration"] };
+  }
+  if (normalizeYesNo(ncicCertification) === "N") {
+    return {
+      status: "Active",
+      tone: "active",
+      fields: ["securityAwarenessExpiration", "ncicCertification"],
+    };
+  }
+  if (isCertDateCurrent(ncicCertExpiration)) {
+    return {
+      status: "Active",
+      tone: "active",
+      fields: ["securityAwarenessExpiration", "ncicCertification", "ncicCertificationExpiration"],
+    };
+  }
+  return {
+    status: "InActive",
+    tone: "inactive",
+    fields: ["ncicCertification", "ncicCertificationExpiration"],
+  };
 }
 
 function getClearanceFilterOptions(view = currentView) {
@@ -3529,10 +3683,16 @@ function changeManagedUserEmail(id) {
   renderManagedUserTable();
 }
 
+function managedUserSourceNote() {
+  return usersFromSql
+    ? "User list source: shared SQL database. Changes here apply to every PC using this tracker."
+    : "User list source: this browser only. The shared SQL user list is not connected; users added here will not appear on other PCs.";
+}
+
 function renderManagedUserTable() {
   if (!managedUserTable) return;
   if (!managedUsers.length) {
-    managedUserTable.innerHTML = `<p class="empty-state">No named users yet. Shared view access codes still work. Add an Admin-Full, Admin-Global, Admin-Staff, or Read Only user above.</p>`;
+    managedUserTable.innerHTML = `<p class="empty-state">No named users yet. Shared view access codes still work. Add an Admin-Full, Admin-Global, Admin-Staff, or Read Only user above.</p><p class="field-caption">${escapeHtml(managedUserSourceNote())}</p>`;
     return;
   }
   const canEditEmail = isAdminGlobalUser();
@@ -3577,7 +3737,8 @@ function renderManagedUserTable() {
         })
         .join("")}
     </tbody>
-  </table>`;
+  </table>
+  <p class="field-caption">${escapeHtml(managedUserSourceNote())}</p>`;
 }
 
 function renderChangeLog() {
@@ -3871,9 +4032,29 @@ function renderDataCell(field, value, record) {
     ? renderBadgeList(value)
     : isBadgeField(field) ? renderBadge(value) : formatFieldValue(field, value);
   const expired = field === "securityAwarenessExpiration" && record && isSecurityCertExpired(record);
-  const extraClass = expired ? " security-cert-expired" : "";
-  const extraAttrs = expired
-    ? ` title="Out of compliance: Security and Awareness certification has expired" aria-label="${escapeHtml(`${String(value || "").trim() || "Security and Awareness Cert Expiration"}, expired and out of compliance`)}"`
+  const drivers = record ? getActivityStatusDrivers(record) : null;
+  const isActivityDriver = Boolean(drivers?.fields?.includes(field));
+  const activityClass = isActivityDriver
+    ? drivers.tone === "active"
+      ? " activity-status-driver-active"
+      : " activity-status-driver-inactive"
+    : "";
+  const extraClass = `${expired ? " security-cert-expired" : ""}${activityClass}`;
+  const activityTitle = isActivityDriver
+    ? drivers.tone === "active"
+      ? "Contributes to Active status"
+      : "Contributes to InActive status"
+    : "";
+  const expiredTitle = expired
+    ? "Out of compliance: Security and Awareness certification has expired"
+    : "";
+  const title = [activityTitle, expiredTitle].filter(Boolean).join(" — ");
+  const extraAttrs = title
+    ? ` title="${escapeHtml(title)}"${
+        expired
+          ? ` aria-label="${escapeHtml(`${String(value || "").trim() || "Security and Awareness Cert Expiration"}, expired and out of compliance`)}"`
+          : ""
+      }`
     : "";
   return `<td class="field-${field}${extraClass}"${extraAttrs}>${content}</td>`;
 }
@@ -3900,35 +4081,61 @@ function isCertDateCurrent(certValue) {
 
 function getApplicantActivityStatus(securityAwarenessCert, ncicCertExpiration, ncicCertification, clearanceType) {
   /* Status is calculated, not stored. One Time Visit is Active without cert dates. Otherwise NCIC N uses only the awareness date. Y or blank uses both dates. */
-  if (isOneTimeVisitClearance(clearanceType)) return "Active";
-  if (!isCertDateCurrent(securityAwarenessCert)) return "InActive";
-  if (normalizeYesNo(ncicCertification) === "N") return "Active";
-  return isCertDateCurrent(ncicCertExpiration) ? "Active" : "InActive";
+  return getActivityStatusDrivers({
+    securityAwarenessExpiration: securityAwarenessCert,
+    ncicCertificationExpiration: ncicCertExpiration,
+    ncicCertification,
+    clearanceType,
+  }).status;
 }
+
+const ACTIVITY_STATUS_DRIVER_FIELD_IDS = [
+  "clearanceType",
+  "securityAwarenessExpiration",
+  "ncicCertification",
+  "ncicCertificationExpiration",
+];
 
 function handleApplicantActivityStatusInputs(event) {
   const id = event.target && event.target.id;
-  if (
-    id === "securityAwarenessExpiration" ||
-    id === "ncicCertificationExpiration" ||
-    id === "ncicCertification" ||
-    id === "clearanceType"
-  ) {
+  if (ACTIVITY_STATUS_DRIVER_FIELD_IDS.includes(id)) {
     syncApplicantActivityStatus();
   }
 }
 
 function syncApplicantActivityStatus() {
   const statusEl = document.querySelector("#applicantActivityStatus");
-  if (!statusEl) return;
-  const status = getApplicantActivityStatus(
-    document.querySelector("#securityAwarenessExpiration")?.value,
-    document.querySelector("#ncicCertificationExpiration")?.value,
-    document.querySelector("#ncicCertification")?.value,
-    document.querySelector("#clearanceType")?.value,
-  );
-  statusEl.textContent = status;
-  statusEl.className = `applicant-activity-status badge ${status === "Active" ? "active" : "inactive"}`;
+  const drivers = getActivityStatusDrivers({
+    securityAwarenessExpiration: document.querySelector("#securityAwarenessExpiration")?.value,
+    ncicCertificationExpiration: document.querySelector("#ncicCertificationExpiration")?.value,
+    ncicCertification: document.querySelector("#ncicCertification")?.value,
+    clearanceType: document.querySelector("#clearanceType")?.value,
+  });
+  if (statusEl) {
+    statusEl.textContent = drivers.status;
+    statusEl.className = `applicant-activity-status badge ${drivers.tone}`;
+  }
+  applyActivityStatusFieldHighlights(drivers);
+}
+
+function applyActivityStatusFieldHighlights(drivers) {
+  const driverSet = new Set(drivers?.fields || []);
+  const toneClass =
+    drivers?.tone === "active"
+      ? "activity-status-driver-active"
+      : drivers?.tone === "inactive"
+        ? "activity-status-driver-inactive"
+        : "";
+
+  ACTIVITY_STATUS_DRIVER_FIELD_IDS.forEach((fieldId) => {
+    const control = document.querySelector(`#${fieldId}`);
+    const label = control?.closest("label");
+    if (!label) return;
+    label.classList.remove("activity-status-driver-active", "activity-status-driver-inactive");
+    if (toneClass && driverSet.has(fieldId)) {
+      label.classList.add(toneClass);
+    }
+  });
 }
 
 function rowClassAttributes(record, stripeTone) {

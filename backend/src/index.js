@@ -5,6 +5,7 @@ const { loadDotEnv } = require("./env");
 const { createDb } = require("./db");
 const { handleHealth } = require("./health");
 const { listApplicants, replaceApplicants } = require("./repositories/applicants");
+const { listUsers, replaceUsers } = require("./repositories/users");
 
 loadDotEnv();
 
@@ -106,6 +107,61 @@ async function handleRequest(request, response) {
     try {
       const ids = await replaceApplicants(pool, records);
       sendJson(request, response, 200, { saved: ids.length, ids });
+    } catch (error) {
+      sendJson(request, response, 400, {
+        error: "sql-write-failed",
+        reason: error.message || String(error),
+      });
+    }
+    return;
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/users") {
+    const pool = await db.connect();
+    if (!pool) {
+      sendJson(request, response, 503, { error: "sql-not-connected", reason: db.lastError() });
+      return;
+    }
+    try {
+      const users = await listUsers(pool);
+      sendJson(request, response, 200, { users });
+    } catch (error) {
+      sendJson(request, response, 500, {
+        error: "sql-read-failed",
+        reason: error.message || String(error),
+      });
+    }
+    return;
+  }
+
+  if (request.method === "PUT" && url.pathname === "/api/users") {
+    const pool = await db.connect();
+    if (!pool) {
+      sendJson(request, response, 503, { error: "sql-not-connected", reason: db.lastError() });
+      return;
+    }
+    let raw;
+    try {
+      raw = await readBody(request);
+    } catch (error) {
+      sendJson(request, response, 413, { error: error.message || "request-too-large" });
+      return;
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(raw || "{}");
+    } catch {
+      sendJson(request, response, 400, { error: "invalid-json" });
+      return;
+    }
+    const users = Array.isArray(parsed) ? parsed : parsed.users;
+    if (!Array.isArray(users) || !users.length) {
+      sendJson(request, response, 400, { error: "users-array-required" });
+      return;
+    }
+    try {
+      const names = await replaceUsers(pool, users);
+      sendJson(request, response, 200, { saved: names.length, users: await listUsers(pool) });
     } catch (error) {
       sendJson(request, response, 400, {
         error: "sql-write-failed",
