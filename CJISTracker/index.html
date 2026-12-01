@@ -586,6 +586,19 @@
               title="Two-letter state prefix, a slash, and up to 15 letters or numbers (example: NM/A23456H8X0H23H5)"
             />
           </label>
+          <!-- TCN is visible to admin levels only; app.js hides it for other roles. -->
+          <label id="tcnField" class="hidden">
+            TCN
+            <input
+              id="tcn"
+              type="text"
+              autocomplete="off"
+              placeholder="N06240025995"
+              maxlength="40"
+              pattern="[A-Za-z0-9]{0,40}"
+              title="Letters and numbers only (example: N06240025995)"
+            />
+          </label>
           <label class="checkbox-flag field-passport">
             <input id="passport" type="checkbox" />
             Passport

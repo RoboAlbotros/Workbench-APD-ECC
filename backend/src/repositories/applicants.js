@@ -143,6 +143,7 @@ function mapRow(row) {
     dateOfIiiCompletion: sliceDate(row.DateOfIiiCompletion),
     queriedEveryFiveYears: sliceDate(row.QueryDateEveryFiveYears),
     driversLicense: row.DriverLicenseNumber || "",
+    tcn: row.Tcn || "",
     iiiStatus: row.IiiStatusName || "",
     clearanceType: row.ClearanceTypeName || "",
     tourOrientation: row.TourOrientation || "",
@@ -192,6 +193,7 @@ async function listApplicants(pool) {
       CONVERT(char(10), a.DateOfIiiCompletion, 23) AS DateOfIiiCompletion,
       CONVERT(char(10), a.QueryDateEveryFiveYears, 23) AS QueryDateEveryFiveYears,
       a.DriverLicenseNumber,
+      a.Tcn,
       s.IiiStatusName,
       c.ClearanceTypeName,
       a.TourOrientation,
@@ -283,6 +285,7 @@ async function upsertApplicant(sql, connection, record) {
     WHEN MATCHED THEN UPDATE SET
       ControlNumber = @ControlNumber,
       DriverLicenseNumber = @DriverLicenseNumber,
+      Tcn = @Tcn,
       SourceName = @SourceName,
       VendorId = @VendorId,
       Department = @Department,
@@ -320,7 +323,7 @@ async function upsertApplicant(sql, connection, record) {
       IsDeleted = 0,
       UpdatedAtUtc = SYSUTCDATETIME()
     WHEN NOT MATCHED THEN INSERT (
-      ApplicantId, ControlNumber, DriverLicenseNumber, SourceName, VendorId, Department, PositionRole,
+      ApplicantId, ControlNumber, DriverLicenseNumber, Tcn, SourceName, VendorId, Department, PositionRole,
       ClearanceTypeId, IiiStatusId, FingerprintOutcomeId, CjisSecurityAwarenessRoleId,
       LastName, FirstName, MiddleInitial, Suffix, Aka, ApplicantName, Requestor,
       DateInformationProvided, DateOfIiiCompletion, FingerprintsCompleted, SecurityAwarenessExpiration,
@@ -329,7 +332,7 @@ async function upsertApplicant(sql, connection, record) {
       PhoneNumber, Notes, LastChangedByDisplayName, IsArchived, ArchivedAtUtc, ArchivedByDisplayName,
       IsDeleted
     ) VALUES (
-      @ApplicantId, @ControlNumber, @DriverLicenseNumber, @SourceName, @VendorId, @Department, @PositionRole,
+      @ApplicantId, @ControlNumber, @DriverLicenseNumber, @Tcn, @SourceName, @VendorId, @Department, @PositionRole,
       @ClearanceTypeId, @IiiStatusId, @FingerprintOutcomeId, @CjisSecurityAwarenessRoleId,
       @LastName, @FirstName, @MiddleInitial, @Suffix, @Aka, @ApplicantName, @Requestor,
       @DateInformationProvided, @DateOfIiiCompletion, @FingerprintsCompleted, @SecurityAwarenessExpiration,
@@ -345,6 +348,12 @@ async function upsertApplicant(sql, connection, record) {
     request.input("ApplicantId", sql.UniqueIdentifier, applicantId);
     request.input("ControlNumber", sql.NVarChar(40), emptyToNull(record.controlNumber));
     request.input("DriverLicenseNumber", sql.NVarChar(18), driversLicense);
+    /* TCN (2026-12-01 owner direction): letters and numbers only, example N06240025995. */
+    request.input(
+      "Tcn",
+      sql.NVarChar(40),
+      String(record.tcn || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 40) || null,
+    );
     request.input("SourceName", sql.NVarChar(160), emptyToNull(record.source));
     request.input("VendorId", sql.Int, vendorId);
     request.input("Department", sql.NVarChar(80), emptyToNull(departmentValue));

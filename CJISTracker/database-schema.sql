@@ -83,6 +83,7 @@
   name                         → Applicants.ApplicantName (composed LASTNAME, FIRSTNAME M SUFFIX)
   controlNumber                → Applicants.ControlNumber (hidden secondary key)
   driversLicense               → Applicants.DriverLicenseNumber
+  tcn                          → Applicants.Tcn (admin-level UI only; hidden from Read Only)
   source                       → Applicants.SourceName
   vendor                       → Vendors.VendorName / Applicants.VendorId (nullable)
   department                   → Applicants.Department (city-code list including APD)
@@ -284,6 +285,10 @@ BEGIN
     ControlNumber NVARCHAR(40) NULL,
     /* DEC-020: format ST + / + 1 to 15 letters or numbers (example: NM/A23456H8X0H23H5). Blank is NULL. */
     DriverLicenseNumber NVARCHAR(18) NULL,
+    /* 2026-12-01 owner direction: TCN (Transaction Control Number), letters and
+       numbers only (example: N06240025995). Shown to admin levels only in the UI;
+       hidden from Read Only. Blank is NULL. */
+    Tcn NVARCHAR(40) NULL,
     /* DEC-018 Source; read-only in the UI. */
     SourceName NVARCHAR(160) NULL,
     VendorId INT NULL,
@@ -338,6 +343,10 @@ BEGIN
         AND SUBSTRING(DriverLicenseNumber, 3, 1) = N'/'
         AND SUBSTRING(DriverLicenseNumber, 4, 15) NOT LIKE N'%[^A-Z0-9]%'
       )
+    ),
+    CONSTRAINT CK_Applicants_Tcn CHECK (
+      Tcn IS NULL
+      OR (LEN(Tcn) BETWEEN 1 AND 40 AND Tcn NOT LIKE N'%[^A-Z0-9]%')
     ),
     CONSTRAINT FK_Applicants_Vendors
       FOREIGN KEY (VendorId) REFERENCES dbo.Vendors(VendorId),
@@ -451,6 +460,30 @@ BEGIN
         AND SUBSTRING(DriverLicenseNumber, 3, 1) = N'/'
         AND SUBSTRING(DriverLicenseNumber, 4, 15) NOT LIKE N'%[^A-Z0-9]%'
       )
+    );
+END;
+GO
+
+/* 2026-12-01 owner direction: TCN (Transaction Control Number), letters and
+   numbers only (example: N06240025995). Shown to admin levels only in the UI;
+   hidden from Read Only. Blank is NULL. */
+IF COL_LENGTH(N'dbo.Applicants', N'Tcn') IS NULL
+BEGIN
+  ALTER TABLE dbo.Applicants ADD Tcn NVARCHAR(40) NULL;
+END;
+GO
+
+IF NOT EXISTS (
+  SELECT 1
+  FROM sys.check_constraints
+  WHERE name = N'CK_Applicants_Tcn'
+    AND parent_object_id = OBJECT_ID(N'dbo.Applicants')
+)
+BEGIN
+  ALTER TABLE dbo.Applicants ADD CONSTRAINT CK_Applicants_Tcn
+    CHECK (
+      Tcn IS NULL
+      OR (LEN(Tcn) BETWEEN 1 AND 40 AND Tcn NOT LIKE N'%[^A-Z0-9]%')
     );
 END;
 GO

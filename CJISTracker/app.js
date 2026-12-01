@@ -780,6 +780,7 @@ const fields = [
   "name",
   "controlNumber",
   "driversLicense",
+  "tcn",
   "vendor",
   "department",
   "positionRole",
@@ -869,6 +870,7 @@ const labels = {
   name: "Name",
   controlNumber: "Control ID",
   driversLicense: "Driver Lic Num",
+  tcn: "TCN",
   source: "Source",
   vendor: "Vendor",
   department: "Department",
@@ -1233,6 +1235,24 @@ if (driversLicenseInput) {
       driversLicenseInput.setSelectionRange(cursor, cursor);
     }
     driversLicenseInput.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+// TCN (2026-12-01 owner direction): alphanumeric only, example N06240025995.
+// Entered on add/edit by admin levels; the field is hidden for other roles.
+function sanitizeTcnInput(value) {
+  return String(value || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 40);
+}
+const tcnInput = document.querySelector("#tcn");
+if (tcnInput) {
+  tcnInput.addEventListener("input", () => {
+    const next = sanitizeTcnInput(tcnInput.value);
+    if (tcnInput.value !== next) {
+      tcnInput.value = next;
+    }
   });
 }
 
@@ -1784,6 +1804,7 @@ function normalizeRecords(recordSet) {
       name: nameParts.name,
       controlNumber: normalizeApplicantText(record.controlNumber || record.controlId),
       driversLicense: normalizeDriversLicense(record.driversLicense),
+      tcn: sanitizeTcnInput(record.tcn),
       source: normalizeApplicantText(record.source),
       vendor: normalizeApplicantText(record.vendor),
       department: normalizeDepartment(record.department),
@@ -2139,6 +2160,7 @@ function updateAccessControls() {
     );
   }
   syncAdminGlobalOnlySections();
+  syncTcnFieldVisibility();
 
   limitedViewButton.disabled = !canAccessView("limited");
   if (recordsViewButton) recordsViewButton.disabled = !canAccessView("records");
@@ -2275,6 +2297,9 @@ function getFormFieldValue(field) {
   if (field === "driversLicense") {
     return normalizeDriversLicense(raw);
   }
+  if (field === "tcn") {
+    return sanitizeTcnInput(raw);
+  }
   if (field === "middleInitial") {
     return normalizeMiddleInitial(raw);
   }
@@ -2312,6 +2337,11 @@ function setFormFieldValue(field, value) {
 
   if (field === "driversLicense") {
     document.querySelector("#driversLicense").value = sanitizeDriversLicenseInput(value);
+    return;
+  }
+
+  if (field === "tcn") {
+    document.querySelector("#tcn").value = sanitizeTcnInput(value);
     return;
   }
 
@@ -2361,6 +2391,7 @@ async function saveApplicant(event) {
   nextRecord.ncicCertification = normalizeYesNo(nextRecord.ncicCertification);
   nextRecord.controlNumber = String(nextRecord.controlNumber || "").trim();
   nextRecord.driversLicense = normalizeDriversLicense(nextRecord.driversLicense);
+  nextRecord.tcn = sanitizeTcnInput(nextRecord.tcn);
   nextRecord.department = normalizeDepartment(nextRecord.department);
   nextRecord.positionRole = normalizeApplicantText(nextRecord.positionRole);
   nextRecord.phoneNumber = normalizePhoneNumber(nextRecord.phoneNumber);
@@ -2553,6 +2584,15 @@ function isAdminStaffUser() {
 
 function isAdminGlobalUser() {
   return Boolean(currentUser && currentUser.userType === "adminGlobal");
+}
+
+// TCN is viewable/editable by all admin levels (Admin-Full, Admin-Global,
+// Admin-Staff) and hidden from Read Only and Records roles. The hidden input
+// still round-trips an existing TCN value so non-admin edits never erase it.
+function syncTcnFieldVisibility() {
+  const tcnField = document.querySelector("#tcnField");
+  if (!tcnField) return;
+  tcnField.classList.toggle("hidden", !currentUser || currentUser.role !== "admin");
 }
 
 function syncAdminGlobalOnlySections() {

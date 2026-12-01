@@ -53,6 +53,11 @@ loads the Anna workbook import (`Anna_CJIS-Tracker_noPII-BJ.xlsx`, kept outside 
 repository). The current batch replaces existing localStorage test records once.
 The raw State / Driver's License Number column is excluded (DEC-020). Clearing
 storage and reloading restores that seed.
+Applicant records include a TCN field (Transaction Control Number, letters and
+numbers only, example N06240025995), entered when adding or editing a record.
+TCN is viewable and editable by all admin levels (Admin-Full, Admin-Global,
+Admin-Staff) and hidden from Read Only users; it does not appear on list tables
+or in search.
 Notes remain editable on applicant records but are hidden from list tables.
 Applicant list tables are a flat name-sorted list (not grouped by vendor).
 The Full Admin table shows Actions plus Name, Driver Lic Num, Clearance Type,
