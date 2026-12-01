@@ -659,12 +659,39 @@ body.admin-console-open .shell {
   min-height: 38px;
 }
 
-.form-section .field-suffix {
-  max-width: 5.5rem;
+.form-section .name-identity-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: end;
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
-.form-section .field-aka {
-  grid-column: span 2;
+.form-section .name-identity-row > .field-last-name,
+.form-section .name-identity-row > .field-first-name {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.form-section .name-identity-row > .field-middle-initial {
+  flex: 0 0 3.25rem;
+  width: 3.25rem;
+  max-width: 3.25rem;
+  min-width: 3.25rem;
+}
+
+.form-section .name-identity-row > .field-suffix,
+.form-section .name-identity-row > .field-aka {
+  flex: 0 0 7rem;
+  width: 7rem;
+  max-width: 7rem;
+  min-width: 7rem;
+}
+
+.form-section .name-identity-row > label input {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .form-section .field-passport {
@@ -1489,6 +1516,46 @@ td {
   color: var(--danger);
 }
 
+.record-form label.activity-status-driver-active {
+  outline: 2px solid #5cbf8a;
+  outline-offset: 1px;
+  border-radius: 6px;
+  background: #ddf3e7;
+  padding: 4px 6px;
+  margin: -4px -6px;
+}
+
+.record-form label.activity-status-driver-inactive {
+  outline: 2px solid #d97a72;
+  outline-offset: 1px;
+  border-radius: 6px;
+  background: #f8dfdc;
+  padding: 4px 6px;
+  margin: -4px -6px;
+}
+
+.admin-records-table td.activity-status-driver-active,
+.limited-records-table td.activity-status-driver-active {
+  background: #ddf3e7;
+  box-shadow: inset 0 0 0 1px #5cbf8a;
+  color: var(--success);
+  font-weight: 700;
+}
+
+.admin-records-table td.activity-status-driver-inactive,
+.limited-records-table td.activity-status-driver-inactive,
+.admin-records-table tbody tr.compliance-expired-row > td.activity-status-driver-inactive,
+.limited-records-table tbody tr.compliance-expired-row > td.activity-status-driver-inactive,
+.admin-records-table tbody tr.vendor-group-0.compliance-expired-row > td.activity-status-driver-inactive,
+.admin-records-table tbody tr.vendor-group-1.compliance-expired-row > td.activity-status-driver-inactive,
+.limited-records-table tbody tr.vendor-group-0.compliance-expired-row > td.activity-status-driver-inactive,
+.limited-records-table tbody tr.vendor-group-1.compliance-expired-row > td.activity-status-driver-inactive {
+  background: #f8dfdc;
+  box-shadow: inset 0 0 0 1px #d97a72;
+  color: var(--danger);
+  font-weight: 700;
+}
+
 body.drawer-open,
 body.limited-popup-open {
   overflow: hidden;
@@ -1531,6 +1598,15 @@ body.limited-popup-open {
   .record-form .field-documents,
   .document-list-wrap {
     grid-column: auto;
+  }
+
+  .form-section .name-identity-row {
+    flex-wrap: wrap;
+  }
+
+  .form-section .name-identity-row > .field-last-name,
+  .form-section .name-identity-row > .field-first-name {
+    flex: 1 1 calc(50% - 6px);
   }
 
   .checkbox-group {

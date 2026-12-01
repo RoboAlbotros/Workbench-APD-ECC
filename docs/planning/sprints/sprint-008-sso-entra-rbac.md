@@ -85,8 +85,22 @@ supply them:
 - Update `docs/architecture/sso-entra-id.md` from scaffolding to the wired
   design without inventing identifiers.
 
+## Proposed next-version backlog (not in authorized scope yet)
+
+Owner direction 2026-11-09 (recorded; not an approval to implement under this
+draft alone):
+
+- **Access control → Users — required Email Address:** Show Email Address as a
+  list column and require a valid email to create a user. Today the prototype
+  stores email optionally (Admin-Global entry only) for future Entra matching.
+  Tracked as FC-008. Do not treat this bullet as in-scope until the owner
+  expands this sprint (or a later next-version sprint) and sets
+  `currentAuthorizedWork` accordingly.
+
 ## Explicit exclusions
 
+- FC-008 (required Email Address on user create / Users column) remains FUTURE
+  until the proposed backlog item above is explicitly moved into in-scope work.
 - Not authorized to start while `currentAuthorizedWork` is null or any other
   sprint, unless the owner records approval and sets it to SPRINT-008.
 - No invented tenant ID, client ID, secret, redirect URI, or role-claim name.
@@ -140,10 +154,13 @@ classification MUST take the more controlled class.
 
 ## Security considerations
 
-- C4 requires a documented threat model (Rule 00 / 50). Threat model remains
-  "Not started."
-- G-SEC is pending and is not satisfied by this draft.
-- Privacy Framework / PIA revisit after DEC-020 remains TBD.
+- C4 requires a documented threat model (Rule 00 / 50). Baseline threat model
+  approved 2026-11-09 (`docs/security/threat-model.md`). A SPRINT-008-specific
+  addendum is still required when this sprint is authorized.
+- Project G-SEC is satisfied for the 0.1.0-dev baseline (2026-11-09). This
+  sprint draft does not by itself authorize C4 implementation.
+- Privacy Framework / PIA revisit after DEC-020 recorded in threat-model §9
+  (applicable-lightweight; formal PIA not required for distribution baseline).
 - Entra client secret and SQL password live only in gitignored `.env`.
 - Prototype PIN codes in the browser and source stay non-production (DEC-015).
 - DEC-013 remains: CJIS Security Policy is not directly applicable (no CJI).
@@ -153,8 +170,12 @@ classification MUST take the more controlled class.
 
 - Sprint approval: Jessica Solis + Annamarie Zambrano (governance, joint) —
   pending. A draft or owner designation is not approval to implement.
-- G-ARCH: pending (technical owner). Live Entra is architecture work.
-- G-SEC: pending (security/privacy authority). Required for C4.
+- G-ARCH: satisfied 2026-11-09 (technical owner Brett) for the current
+  0.1.0-dev tracker/SQL prototype baseline. Live Entra under this sprint is
+  still architecture work and is not authorized by that gate alone.
+- G-SEC: satisfied for the 0.1.0-dev baseline (2026-11-09). C4 implementation
+  under this sprint still requires sprint approval and a C4 threat-model
+  addendum.
 - G-TEST: Annamarie Zambrano (QA) — pending when the sprint is executed.
 - SPRINT-007 G-TEST was accepted as relayed 2026-10-28 and is not reopened by
   this draft.
@@ -163,11 +184,16 @@ classification MUST take the more controlled class.
 
 - G-SCOPE: already satisfied for the tracker (DEC-001 product definition).
   This sprint does not change product scope.
-- G-ARCH: applicable — Entra attach and server enforcement.
-- G-SEC: applicable — C4 identity/authorization.
-- Threat model: applicable before or with implementation.
-- Privacy Framework / PIA: remains not-applicable under DEC-014 as later
-  interpreted; revisit only if data scope changes.
+- G-ARCH: satisfied for the current prototype baseline (2026-11-09); Entra
+  attach under this sprint still requires sprint approval and G-SEC.
+- G-SEC: satisfied for the current prototype baseline (2026-11-09); C4
+  identity/authorization under this sprint still needs sprint approval.
+- Threat model: baseline approved 2026-11-09
+  (`docs/security/threat-model.md`); C4 addendum applicable before or with
+  this sprint's implementation.
+- Privacy Framework / PIA: revisit after DEC-020 recorded 2026-11-09
+  (applicable-lightweight; formal PIA not required for distribution baseline);
+  revisit again before runtime/production.
 - CJIS Security Policy: remains not directly applicable (DEC-013).
 - G-CAND / G-REL: not in this sprint. No 0.1.0 candidate.
 
@@ -199,8 +225,9 @@ Readiness: NOT READY
 Decided by: Cursor primary agent completing the DEC-015 sprint draft
   (not an approval)
 Evidence: Tenant / client / redirect / role-claim values are TBD; G-ARCH and
-G-SEC unsatisfied; `currentAuthorizedWork` is null (SPRINT-007 complete);
-no threat model recorded.
+G-SEC are satisfied for the current prototype baseline (2026-11-09) but do
+not authorize this sprint; C4 threat-model addendum not written;
+`currentAuthorizedWork` is null (SPRINT-007 complete).
 
 This sprint MUST NOT start from this file alone. Owner must say the sprint is
 approved or "go," and `currentAuthorizedWork` must be updated.

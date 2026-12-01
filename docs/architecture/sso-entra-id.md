@@ -79,7 +79,9 @@ This sprint does **not** implement login, token validation, or HTTP routes.
 - No tenant, client secret, or production redirect in the repository.
 - No change to the current localStorage prototype sign-in.
 - Deployment target remains `null` in `project.json`.
-- G-ARCH and G-SEC remain pending; this outline does not satisfy them.
+- G-ARCH and G-SEC are satisfied for the current prototype baseline
+  (2026-11-09; threat model: `docs/security/threat-model.md`). This outline
+  does not authorize live SSO or SPRINT-008.
 
 ## Related artifacts
 

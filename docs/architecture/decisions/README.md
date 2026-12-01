@@ -23,3 +23,6 @@ Each ADR MUST include:
 - Creating this folder does not satisfy G-ARCH.
 - Scaffolding such as `docs/architecture/sso-entra-id.md` is not an ADR until
   rewritten and accepted in this directory with the fields above.
+- Threat model (APPROVED 2026-11-09): `docs/security/threat-model.md`.
+  Supports G-SEC for the current 0.1.0-dev baseline; does not authorize
+  SPRINT-008 or production deployment.
