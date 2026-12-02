@@ -891,7 +891,9 @@ USING (VALUES
   (N'E14137', N'Jessica Solis',        N'admin',       N'js-admin-8394'),
   (N'E48822', N'Ray Murphy',           N'adminStaff',  N'rm-staff-7618'),
   (N'E47610', N'Maura Flores Vasquez', N'adminStaff',  N'mf-staff-9053'),
-  (N'E41718', N'James Gray',           N'adminGlobal', N'jg-admin-9383')
+  (N'E41718', N'James Gray',           N'adminGlobal', N'jg-admin-9383'),
+  (N'E49539', N'Sapphira Molina',      N'adminStaff',  N'sm-admin-9376'),
+  (N'E41646', N'Brett Johnson',        N'adminGlobal', N'BJ-admin-9382')
 ) AS source (UserName, DisplayName, UserType, AccessCode)
 ON target.UserName = source.UserName
 WHEN MATCHED AND target.IsSeed = 1 AND (
