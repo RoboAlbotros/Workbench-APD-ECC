@@ -84,6 +84,13 @@ button {
   white-space: nowrap;
 }
 
+.title-live-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #15803d;
+}
+
 .header-metrics {
   display: flex;
   flex: 0 0 auto;
