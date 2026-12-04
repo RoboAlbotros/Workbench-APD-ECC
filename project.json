@@ -12,7 +12,7 @@
   },
   "versioning": {
     "scheme": "semver-2.0.0",
-    "developmentVersion": "0.1.0-dev.1",
+    "developmentVersion": "0.1.0",
     "targetReleaseVersion": "0.1.0",
     "tagConvention": "vMAJOR.MINOR.PATCH; prerelease stages -dev.N, -alpha.N, -beta.N, -rc.N; Conventional Commits 1.0.0 for retained integration commits",
     "publicContract": "TBD — not yet defined. No public contract exists; the prototype's behavior is not a supported contract. 1.0.0 requires a documented stable public contract per Rule 60."
@@ -44,24 +44,24 @@
     "summary": {
       "outcome": "TBD — owner decision required.",
       "accountableOwner": "Jessica Solis (product owner)",
-      "nextMilestone": "G-SCOPE, G-ARCH, and G-SEC satisfied for the 0.1.0-dev baseline. Next release gates: G-CAND then G-REL for 0.1.0 distribution. SPRINT-008 remains designated, not authorized.",
-      "nextRequiredDecision": "Prepare 0.1.0 distribution candidate (public contract + G-CAND), or decide whether to approve SPRINT-008 (C4) later. Ratification of relayed sprint approvals by Jessica Solis and Annamarie Zambrano remains open. Do not invent Entra/SAML identifiers.",
+      "nextMilestone": "0.1.0 RELEASED (tag v0.1.0, 2026-12-03): all gates satisfied, relayed approvals ratified. Next: path to 1.0.0 — documented public contract (Rule 60), SPRINT-008 (Entra SSO, C4) authorization with threat-model addendum, API TLS, production host authorization, and DEC-014 PIA re-check on scope change.",
+      "nextRequiredDecision": "Decide whether and when to authorize SPRINT-008 (C4, City SSO / Entra ID per DEC-015) and the 1.0.0 public-contract work. Do not invent Entra/SAML identifiers.",
       "decisionsRequired": [],
-      "lastUpdated": "2026-11-09T10:28:00-07:00"
+      "lastUpdated": "2026-12-03T17:35:00-07:00"
     }
   },
   "release": {
-    "state": "not-released",
-    "releaseType": null,
-    "candidateIdentity": null,
-    "finalIdentity": null
+    "state": "released",
+    "releaseType": "distribution",
+    "candidateIdentity": { "commit": "7352ca2", "branch": "main", "description": "0.1.0 candidate, owner-verified on INTDEV" },
+    "finalIdentity": { "tag": "v0.1.0", "branch": "main", "version": "0.1.0" }
   },
   "distributionBaseline": {
-    "version": null,
-    "location": null,
-    "owner": null,
-    "releaseRecord": null,
-    "publishedAt": null
+    "version": "0.1.0",
+    "location": "https://github.com/RoboAlbotros/Workbench-APD-ECC (tag v0.1.0); deployed instance: INTDEV D:\\inetpub\\clearancetracker",
+    "owner": "Jessica Solis and Annamarie Zambrano (joint release authority)",
+    "releaseRecord": "project.json history entry 2026-12-03T17:35:00-07:00 (G-CAND and G-REL satisfied)",
+    "publishedAt": "2026-12-03T17:35:00-07:00"
   },
   "productionBaseline": {
     "version": null,
@@ -96,9 +96,9 @@
     "G-SCOPE": { "state": "satisfied", "owner": "Jessica Solis (product) + Jessica Solis/Annamarie Zambrano (outcome, joint)", "decisionDate": "2026-10-08", "evidence": "docs/product/product-definition.md 0.1.0 APPROVED; confirmation relayed by project owner in agent session (history run 9)", "scope": "project" },
     "G-ARCH": { "state": "satisfied", "owner": "Brett (technical owner)", "decisionDate": "2026-11-09", "evidence": "G-ARCH approved as recorded by technical owner Brett in agent session 2026-11-09 (owner statement: 'G-ARCH has been approved'). Scope: project architecture for the current 0.1.0-dev tracker/SQL prototype baseline. Does not authorize SPRINT-008, live Entra, G-SEC, G-CAND, or G-REL.", "scope": "project" },
     "G-SEC": { "state": "satisfied", "owner": "Brett (security/privacy authority)", "decisionDate": "2026-11-09", "evidence": "docs/security/threat-model.md 0.1.0 APPROVED; §9 owner decisions approved and accepted by security/privacy authority Brett in agent session 2026-11-09 (owner statement: 'items in 9 are approved and accepted'). Scope: 0.1.0-dev tracker/SQL prototype / distribution-preparation baseline. Does not authorize SPRINT-008, live SSO, G-CAND, G-REL, or production deployment.", "scope": "project" },
-    "G-TEST": { "state": "satisfied", "owner": "Annamarie Zambrano (QA)", "decisionDate": "2026-10-28", "evidence": "SPRINT-007 G-TEST accepted as relayed 2026-10-28 by project owner Brett on behalf of QA authority Annamarie Zambrano (owner statement: 'Close sprint 007 as complete and approved'; evidence: docs/reviews/sprint-007-test-evidence.md). Prior: SPRINT-005 and SPRINT-006 accepted as relayed 2026-10-19. No current authorized sprint G-TEST is open. Ratification remains open.", "scope": "per-sprint; SPRINT-007 complete" },
-    "G-CAND": { "state": "pending", "owner": "Release authority (TBD)", "decisionDate": null, "evidence": null, "scope": "release 0.1.0" },
-    "G-REL": { "state": "pending", "owner": "Release authority (TBD)", "decisionDate": null, "evidence": null, "scope": "release 0.1.0" }
+    "G-TEST": { "state": "satisfied", "owner": "Annamarie Zambrano (QA)", "decisionDate": "2026-10-28", "evidence": "SPRINT-007 G-TEST accepted as relayed 2026-10-28 by project owner Brett on behalf of QA authority Annamarie Zambrano (owner statement: 'Close sprint 007 as complete and approved'; evidence: docs/reviews/sprint-007-test-evidence.md). Prior: SPRINT-005 and SPRINT-006 accepted as relayed 2026-10-19. No current authorized sprint G-TEST is open. Ratified 2026-12-03 by Jessica Solis and Annamarie Zambrano as reported by project owner Brett.", "scope": "per-sprint; SPRINT-007 complete" },
+    "G-CAND": { "state": "satisfied", "owner": "Jessica Solis and Annamarie Zambrano (joint release authority)", "decisionDate": "2026-12-03", "evidence": "0.1.0 candidate (git main at 7352ca2: tracker SPA + localhost SQL API + schema scripts + docs, deployed and owner-verified on INTDEV) accepted by the joint release authority; signoff reported to the agent session by project owner Brett (owner statement: 'I have both Jessica and Annamarie ratifications and G-CAND/G-REL signoffs'). Signoff artifacts held by the project owner.", "scope": "release 0.1.0" },
+    "G-REL": { "state": "satisfied", "owner": "Jessica Solis and Annamarie Zambrano (joint release authority)", "decisionDate": "2026-12-03", "evidence": "0.1.0 release authorized by the joint release authority; signoff reported to the agent session by project owner Brett (same statement as G-CAND). Release identity: git tag v0.1.0 on main. Scope is the 0.1.0 distribution baseline only; does not authorize SPRINT-008, live SSO, production deployment, or 1.0.0 (public contract still required per Rule 60).", "scope": "release 0.1.0" }
   },
   "security": {
     "classification": "Internal use only — DEC-012 (security/privacy authority Brett, 2026-10-08): no PII and no CJI/CJIS data will be stored in the system, interpreted per DEC-017 (2026-10-09) as excluding sensitive PII (DOB, SSN, driver's license) and CJI while accepting basic identity/contact fields needed for clearance tracking. DEC-020 (security/privacy authority and project owner Brett, 2026-10-14): Driver License Number is now an in-scope field in the format ST + 9 digits (no hyphens; example NM123456789). DOB and SSN remain excluded. Control ID is hidden from the UI.",
@@ -212,14 +212,15 @@
     { "timestamp": "2026-11-09T10:28:00-07:00", "actor": "Security/privacy authority Brett (via agent session, recorded by Cursor primary agent)", "event": "Threat-model §9 decisions approved and accepted. docs/security/threat-model.md set to APPROVED 0.1.0. Privacy Framework revisit after DEC-020 recorded (applicable-lightweight; formal PIA not required for 0.1.0 distribution while real applicant data is prohibited under prototype PIN/localStorage). Residual risks T-01..T-09 accepted for distribution-preparation scope. G-SEC satisfied. G-CAND and G-REL remain pending. SPRINT-008 remains designated not authorized. currentAuthorizedWork remains null.", "basis": "Owner statement: 'items in 9 are approved and accecpted.'" },
     { "timestamp": "2026-12-01T10:22:00-07:00", "actor": "Project owner Brett (via agent session, recorded by Cursor primary agent)", "event": "DEC-021 recorded and implemented (C3, owner-directed): the Settings named-user list moves from per-browser localStorage to shared SQL (dbo.AppUsers) through the localhost API so every PC sees and authenticates against one list. dbo.AppUsers gains UserName (unique), AccessCode, UserType, IsSeed; the seven prototype operators are seeded idempotently by both schema scripts; GET/PUT /api/users added to the backend (empty replacement sets rejected; removals deactivate IsActive=0, no hard delete); app.js treats SQL as source of truth when the API reports connected, mirrors to localStorage, refreshes silently, and falls back to the per-browser list offline with the active source stated in the Settings Users section. Access codes in SQL are plaintext prototype PINs matching the browser copy they replace — interim control pending SPRINT-008 Entra SSO, never production. Verified via two-origin browser test against a faithful mock of the API (SQL Server and Node are not on the dev PC); evidence: docs/reviews/dec-021-shared-users-test-evidence.md. INTDEV requires running database-schema.sql and restarting the API to activate. G-CAND and G-REL remain pending; SPRINT-008 remains designated not authorized; currentAuthorizedWork remains null.", "basis": "Owner statement: 'I want to see one list pulling from SQL of the users in the system no matter what PC I am on.' Plan approved and implementation directed by owner in agent session 2026-12-01." },
     { "timestamp": "2026-12-01T11:25:00-07:00", "actor": "Project owner Brett (via agent session, recorded by Cursor primary agent)", "event": "C2 owner-directed: TCN (Transaction Control Number) field added to applicant records. Alphanumeric only (example: N06240025995), entered on add or edit, stored as Applicants.Tcn NVARCHAR(40) NULL with check constraint CK_Applicants_Tcn in both schema scripts, round-tripped by GET/PUT /api/applicants. UI: viewable and editable by all admin levels (Admin-Full, Admin-Global, Admin-Staff); hidden from Read Only; not on list tables or in search; an existing TCN survives non-admin edits via hidden round-trip. Verified in-browser: admin save round-trip with sanitization (n0624-0025995 → N06240025995), hidden for signed-out and Read Only sessions. INTDEV requires re-running database-schema.sql and redeploying the API. No PII class change: TCN is a fingerprint transaction identifier, not DOB/SSN (DEC-012/DEC-017 unaffected).", "basis": "Owner statement: 'Need to add another field called TCN (alphanumeric). Field is Viewable by all ADMIN levels. Hidden from Read Only users. TCN can be entered on adding of new records or editing exsisting records. Example of this data for TCN= N06240025995'" },
-    { "timestamp": "2026-12-03T14:25:00-07:00", "actor": "Project owner Brett (via agent session, recorded by Cursor primary agent)", "event": "December change set CLOSED as complete and verified by the owner. Delivered since 2026-12-01: DEC-021 shared SQL user list (dbo.AppUsers + GET/PUT /api/users), TCN applicant field, LIVE title tag with TCN placeholder removal, and full INTDEV deployment (frontend + backend/src to D:\\inetpub\\clearancetracker; NSSM service ClearanceTrackerApi; backups retained on server). Root cause of the INTDEV SQL outage found and fixed: backend db.js supported only SQL authentication while the server .env sets SQL_AUTHENTICATION=windows, so the API had never connected on INTDEV; db.js now performs NTLM (Windows) authentication for DOMAIN\\user service accounts (commit 67087a1). Post-deploy server verification: /health database.connected=true; /api/users returns the 9 seeded operators; owner confirmed the tracker works on INTDEV. This work is recorded as owner-directed C2/C3 changes; no formal sprint record was opened. SPRINT-008 remains designated, not authorized; currentAuthorizedWork remains null.", "basis": "Owner statement: 'yes it is working now can we close current sprint.' plus per-change owner directions recorded 2026-12-01 through 2026-12-03" }
+    { "timestamp": "2026-12-03T14:25:00-07:00", "actor": "Project owner Brett (via agent session, recorded by Cursor primary agent)", "event": "December change set CLOSED as complete and verified by the owner. Delivered since 2026-12-01: DEC-021 shared SQL user list (dbo.AppUsers + GET/PUT /api/users), TCN applicant field, LIVE title tag with TCN placeholder removal, and full INTDEV deployment (frontend + backend/src to D:\\inetpub\\clearancetracker; NSSM service ClearanceTrackerApi; backups retained on server). Root cause of the INTDEV SQL outage found and fixed: backend db.js supported only SQL authentication while the server .env sets SQL_AUTHENTICATION=windows, so the API had never connected on INTDEV; db.js now performs NTLM (Windows) authentication for DOMAIN\\user service accounts (commit 67087a1). Post-deploy server verification: /health database.connected=true; /api/users returns the 9 seeded operators; owner confirmed the tracker works on INTDEV. This work is recorded as owner-directed C2/C3 changes; no formal sprint record was opened. SPRINT-008 remains designated, not authorized; currentAuthorizedWork remains null.", "basis": "Owner statement: 'yes it is working now can we close current sprint.' plus per-change owner directions recorded 2026-12-01 through 2026-12-03" },
+    { "timestamp": "2026-12-03T17:35:00-07:00", "actor": "Joint governance/release authorities Jessica Solis and Annamarie Zambrano (signoffs reported by project owner Brett; recorded by Cursor primary agent)", "event": "0.1.0 RELEASED. All previously relayed sprint approvals and G-TEST acceptances RATIFIED by Jessica Solis and Annamarie Zambrano. G-CAND satisfied: 0.1.0 candidate (git main at 7352ca2, owner-verified on INTDEV) accepted. G-REL satisfied: 0.1.0 distribution release authorized; release identity git tag v0.1.0. Version 0.1.0; footer updated from 0.1.0-dev.1. Scope limits recorded: release covers the 0.1.0 distribution baseline only — SPRINT-008 (Entra SSO), live SSO, API TLS, production-host deployment, and 1.0.0 (public contract per Rule 60) remain unauthorized/open. Signoff artifacts held by the project owner.", "basis": "Owner statement: 'I have both Jessica and Annamarie ratifications and G-CAND/G-REL signoffs'" }
   ],
   "validation": {
     "validator": "python-jsonschema (Draft202012Validator), Python 3.14.0",
     "validatorVersion": "4.26.0",
     "schemaVersion": "3.0.0",
     "result": "pass",
-    "timestamp": "2026-12-03T14:25:00-07:00",
+    "timestamp": "2026-12-03T17:35:00-07:00",
     "limitations": "Structural conformance only; proves canonical values and shape, not factual accuracy, evidence sufficiency, approvals, gate satisfaction, or policy compliance. Schema is the project-authored profile, not an official SGK schema."
   },
   "extensions": {
